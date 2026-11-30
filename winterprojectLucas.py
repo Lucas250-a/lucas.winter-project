@@ -1,4 +1,4 @@
-mport turtle as t
+import turtle as t
 
 t.setup(1000,800)
 t.bgcolor("#91B3E3")
@@ -18,6 +18,17 @@ rocket_offset_y=0
 # snowman jump global variables
 snowman_jumping = False
 snowman_offset_y = 0
+
+def cookies():
+    a=(300,-90)
+    pen.penup()
+    pen.goto(a)
+    pen.fillcolor("#583A0C")
+    pen.begin_fill()
+    pen.pendown()
+    pen.circle(20)
+    pen.end_fill()
+
 
 
 def ground():
@@ -245,6 +256,7 @@ def rocket_fly():
         pen.clear()
         ground()
         line()
+        cookies()
         draw_tree(tree_color_state)
         snow_man(snowman_offset_y)
         rocket(rocket_offset_y)
@@ -257,6 +269,7 @@ def rocket_fly():
         pen.clear()
         ground()
         line()
+        cookies()
         draw_tree(tree_color_state)
         snow_man(snowman_offset_y)
         rocket(rocket_offset_y)
@@ -267,6 +280,7 @@ def rocket_fly():
         pen.clear()
         ground()
         line()
+        cookies()
         draw_tree(tree_color_state)
         snow_man(snowman_offset_y)
         rocket(rocket_offset_y)
@@ -285,6 +299,7 @@ def snowman_jump():
         pen.clear()
         ground()
         line()
+        cookies()
         draw_tree(tree_color_state)
         snow_man(snowman_offset_y)
         rocket(rocket_offset_y)
@@ -295,6 +310,7 @@ def snowman_jump():
         pen.clear()
         ground()
         line()
+        cookies()
         draw_tree(tree_color_state)
         snow_man(snowman_offset_y)
         rocket(rocket_offset_y)
@@ -336,6 +352,7 @@ def screen_click(mx,my):
         pen.clear()
         ground()
         line()
+        cookies()
         draw_tree(tree_color_state)
         snow_man(snowman_offset_y)
         rocket(rocket_offset_y)
@@ -356,6 +373,7 @@ pen.color("#ffffff")
 
 ground()
 line()
+cookies()
 draw_tree(tree_color_state)
 snow_man(0)
 rocket(0)
