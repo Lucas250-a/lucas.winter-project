@@ -19,14 +19,21 @@ rocket_offset_y=0
 snowman_jumping = False
 snowman_offset_y = 0
 
-def cookies():
-    a=(300,-90)
+cookies_state=0
+
+def cookies(c_state):
+    a=(280,-90)
+    if c_state==0:
+        a=(280,-90)
+    else:
+        a=(450,-90)
+
     pen.penup()
     pen.goto(a)
     pen.fillcolor("#583A0C")
     pen.begin_fill()
     pen.pendown()
-    pen.circle(20)
+    pen.circle(15)
     pen.end_fill()
 
 
@@ -339,7 +346,9 @@ def screen_click(mx,my):
     snow_bottom = -260
     snow_top = 90
     if snow_left <= mx <= snow_right and snow_bottom <= my <= snow_top:
+        cookies_state=1-tree_color_state
         snowman_jump()
+        cookies()
         return
     #chirstams tree
     t_left=-100
