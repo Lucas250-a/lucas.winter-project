@@ -1,4 +1,4 @@
-import turtle as t
+mport turtle as t
 
 t.setup(1000,800)
 t.bgcolor("#91B3E3")
@@ -14,6 +14,11 @@ is_flying=False
 base_gx=-300
 base_gy=200
 rocket_offset_y=0
+
+# snowman jump global variables
+snowman_jumping = False
+snowman_offset_y = 0
+
 
 def ground():
     a=(-500,-200)
@@ -31,23 +36,23 @@ def ground():
     pen.goto(a)
     pen.end_fill()
 
-def snow_man():
+def snow_man(offset_y=0):
     #body
-    fircir=(360,-200)
-    seccir=(360,-90)
-    thrcir=(360,0)
+    fircir=(360,-200 + offset_y)
+    seccir=(360,-90 + offset_y)
+    thrcir=(360,0 + offset_y)
     #face
-    lefeye=(345,50)
-    righeye=(375,50)
+    lefeye=(345,50 + offset_y)
+    righeye=(375,50 + offset_y)
     #nose
-    toptri=(360,40)
-    leftri=(355,35)
-    rightri=(365,35)
+    toptri=(360,40 + offset_y)
+    leftri=(355,35 + offset_y)
+    rightri=(365,35 + offset_y)
     #mouth
-    topleft=(350,25)
-    topright=(370,25)
-    downleft=(350,15)
-    downrigh=(370,15)
+    topleft=(350,25 + offset_y)
+    topright=(370,25 + offset_y)
+    downleft=(350,15 + offset_y)
+    downrigh=(370,15 + offset_y)
     pen.penup()
 
     pen.goto(fircir)
@@ -110,7 +115,10 @@ def snow_man():
     pen.goto(topleft)
     pen.end_fill()
 
-def draw_tree():
+# global state
+tree_color_state = 0
+
+def draw_tree(color_state=0):
     top_left = (0,0)
     top_right = (80,0)
     bot_right = (80,-200)
@@ -123,6 +131,12 @@ def draw_tree():
     e1=(-100,100)
     f1=(200,100)
     g1=(50,250)
+
+    # choose leaf colour by state
+    if color_state == 0:
+        leaf_col = "#008000"
+    else:
+        leaf_col = "#cbf706"
 
     pen.penup()
     pen.goto(top_left)
@@ -139,7 +153,7 @@ def draw_tree():
     pen.end_fill()
     pen.penup()
     pen.goto(c1)
-    pen.fillcolor("#008000")
+    pen.fillcolor(leaf_col)
     pen.begin_fill()
 
     pen.pendown()
@@ -150,7 +164,7 @@ def draw_tree():
 
     pen.penup()
     pen.goto(f1)
-    pen.fillcolor("#008000")
+    pen.fillcolor(leaf_col)
     pen.begin_fill()
     pen.pendown()
     pen.goto(g1)
@@ -226,38 +240,35 @@ def rocket_fly():
     global is_flying,rocket_offset_y
     is_flying=True
 
-    
     while rocket_offset_y<600:
         rocket_offset_y+=2
         pen.clear()
         ground()
         line()
-        draw_tree()
-        snow_man()
+        draw_tree(tree_color_state)
+        snow_man(snowman_offset_y)
         rocket(rocket_offset_y)
         t.update()
 
-
     wait_frame=0
-    wait_max=120   
+    wait_max=120
     while wait_frame<wait_max:
         wait_frame+=1
         pen.clear()
         ground()
         line()
-        draw_tree()
-        snow_man()
+        draw_tree(tree_color_state)
+        snow_man(snowman_offset_y)
         rocket(rocket_offset_y)
         t.update()
-
 
     while rocket_offset_y>0:
         rocket_offset_y-=2
         pen.clear()
         ground()
         line()
-        draw_tree()
-        snow_man()
+        draw_tree(tree_color_state)
+        snow_man(snowman_offset_y)
         rocket(rocket_offset_y)
         t.update()
 
@@ -265,16 +276,72 @@ def rocket_fly():
     is_flying=False
 
 
+def snowman_jump():
+    global snowman_jumping, snowman_offset_y
+    snowman_jumping = True
+    # jump up
+    while snowman_offset_y < 80:
+        snowman_offset_y +=2
+        pen.clear()
+        ground()
+        line()
+        draw_tree(tree_color_state)
+        snow_man(snowman_offset_y)
+        rocket(rocket_offset_y)
+        t.update()
+    # fall back down
+    while snowman_offset_y > 0:
+        snowman_offset_y -=3
+        pen.clear()
+        ground()
+        line()
+        draw_tree(tree_color_state)
+        snow_man(snowman_offset_y)
+        rocket(rocket_offset_y)
+        t.update()
+    snowman_offset_y = 0
+    snowman_jumping = False
+
+
 def screen_click(mx,my):
-    global is_flying
-    if is_flying:
+    global is_flying, snowman_jumping,tree_color_state
+    if is_flying or snowman_jumping:
         return
+
+    # rocket click area
     left  = -350
     right = -250
     bot_y=-100+rocket_offset_y
     top_y=200+rocket_offset_y
     if left<=mx<=right and bot_y<=my<=top_y:
         rocket_fly()
+        return
+
+    # snowman click area
+    snow_left = 300
+    snow_right = 420
+    snow_bottom = -260
+    snow_top = 90
+    if snow_left <= mx <= snow_right and snow_bottom <= my <= snow_top:
+        snowman_jump()
+        return
+    #chirstams tree
+    t_left=-100
+    t_right=200
+    t_bot=-200
+    t_top=250
+    if t_left<=mx<=t_right and t_bot<=my<=t_top:
+        tree_color_state=1-tree_color_state
+       
+        pen.clear()
+        ground()
+        line()
+        draw_tree(tree_color_state)
+        snow_man(snowman_offset_y)
+        rocket(rocket_offset_y)
+        t.update()
+        return
+
 
 t.onscreenclick(screen_click)
 
@@ -289,8 +356,8 @@ pen.color("#ffffff")
 
 ground()
 line()
-draw_tree()
-snow_man()
+draw_tree(tree_color_state)
+snow_man(0)
 rocket(0)
 
 t.update()
